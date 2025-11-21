@@ -23,6 +23,10 @@ pkgs.mkShell {
 	python313Packages.pytesseract
 	python313Packages.torch
 	python313Packages.transformers
+
+	cargo
+	rustc
+	bacon
   ];
 
 }
