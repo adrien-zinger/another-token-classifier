@@ -1,32 +1,38 @@
-{ pkgs ? import <nixpkgs> {} }:
+{ pkgs ? import <nixpkgs> { } }:
 
 pkgs.mkShell {
 
   buildInputs = with pkgs; [
-	gnumake
-	poppler-utils
+    gnumake
+    poppler-utils
 
-	tesseract4
-	jq
+    tesseract4
+    jq
 
-	pandoc
-	texliveSmall
+    pandoc
+    pango
+    texliveSmall
 
-	ghostscript
-	enscript
+    # black
 
-	translate-shell
+    ghostscript
+    enscript
 
-	python313Packages.beautifulsoup4
-	python313Packages.easyocr
-	python313Packages.pillow
-	python313Packages.pytesseract
-	python313Packages.torch
-	python313Packages.transformers
+    translate-shell
 
-	cargo
-	rustc
-	bacon
+    python313Packages.beautifulsoup4
+    python313Packages.easyocr
+    python313Packages.pillow
+    python313Packages.pytesseract
+    python313Packages.torch
+    python313Packages.transformers
+
+    cargo
+    rustfmt
+    rustc
+    bacon
+
+    nixfmt
   ];
 
 }

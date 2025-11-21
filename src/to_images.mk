@@ -1,6 +1,5 @@
 PDFS := $(wildcard pdfs/*.pdf)
-TRANSLATEDS := $(patsubst pdfs/%.pdf, .target/en/%.pdf, $(PDFS))
-IMAGES := $(patsubst pdfs/%.pdf, .target/imgs/%, $(PDFS))
+IMAGES := $(patsubst pdfs/%.pdf, .target/imgs/%.png, $(PDFS))
 
 images: $(IMAGES)
 
@@ -9,18 +8,19 @@ images: $(IMAGES)
 	mkdir -p .target/txts
 	pdftotext -layout -f 1 -l 2 $< $@
 
-.target/imgs/%: .target/en/%.pdf
-	mkdir -p $@
-	pdftoppm -jpeg -r 300 $< $@/$(basename $(<F))
+.target/imgs/%.png: .target/en/%.txt
+	mkdir -p .target/imgs
+	pango-view --font=mono -qo $@ $<
 
 .PRECIOUS: .target/en/%.txt
+.NOTPARALLEL: .target/en/%.txt
 .target/en/%.txt: .target/txts/%.txt
 	mkdir -p .target/en
-	trans :en -i $< -o $@
+	file2json/target/debug/file2json $< $@
 
 .target/en/%.ps: .target/en/%.txt
 	mkdir -p .target/en
-	cat $< | iconv -c -f utf-8 -t iso-8859-1//TRANSLIT | enscript -o $@
+	cat $< | enscript -o $@
 
 .PRECIOUS: .target/en/%.pdf
 .target/en/%.pdf: .target/en/%.ps
