@@ -1,11 +1,11 @@
 import torch
 import sys
+import json
 
 from transformers import LayoutLMv3Processor, LayoutLMv3ForTokenClassification
 from PIL import Image
 import pytesseract
 from pytesseract import Output
-
 
 def normalize_bbox(bbox, width, height):
     x, y, w, h = bbox
@@ -15,7 +15,6 @@ def normalize_bbox(bbox, width, height):
         int(1000 * (x + w) / width),
         int(1000 * (y + h) / height),
     ]
-
 
 def run_tesseract(image_path):
     width, height = image.size
@@ -82,6 +81,10 @@ if __name__ == "__main__":
     labels = model.config.id2label
     word_ids = encoding.word_ids()
 
+    output = {}
     for w, p in zip(word_ids, predictions):
         if w != None:
-            print(f"{words[w]} -> {labels[p]}")
+            output.setdefault(words[w], []).append(labels[p])
+
+    with open(sys.argv[2], 'w') as f:
+        json.dump(output, f)
